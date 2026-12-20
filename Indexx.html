@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryux Chat</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#ece5dd;margin:0;display:flex;flex-direction:column;height:100vh}
+header{background:#075e54;color:#fff;padding:12px 15px;font-weight:700;font-size:18px}
+#chat{flex:1;overflow:auto;padding:10px}
+.msg{background:#fff;padding:8px 12px;border-radius:10px;margin:6px 0;max-width:80%;width:fit-content}
+.me{background:#dcf8c6;margin-left:auto}
+.msg b{font-size:12px;color:#075e54}
+.msg span{font-size:10px;color:#888;display:block;text-align:right}
+.bar{display:flex;background:#fff;padding:8px;gap:6px}
+input{flex:1;padding:12px;border:none;background:#f0f2f5;border-radius:20px;outline:none}
+button{padding:12px 16px;background:#25d366;border:none;color:#fff;font-weight:700;border-radius:50%}
+</style>
+</head>
+<body>
+<header>Ryux Chat 💬</header>
+<div id="chat"></div>
+<div class="bar">
+<input id="pesan" placeholder="Ketik pesan...">
+<button onclick="kirim()">➤</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+let nama = prompt("Nama lu siapa?") || "Anon";
+const firebaseConfig = {
+  apiKey: "AIzaSyApdyxnn2cnaEaHCxRPkw337kLqwm3tho0",
+  authDomain: "ryuxwhatsapplitenomorhtml.firebaseapp.com",
+  databaseURL: "https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ryuxwhatsapplitenomorhtml",
+  storageBucket: "ryuxwhatsapplitenomorhtml.firebasestorage.app",
+  messagingSenderId: "443056026105",
+  appId: "1:443056026105:web:70a591ded6ac1d6fcacd28",
+  measurementId: "G-JH7NMVBDCW"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref("chat");
+function kirim(){
+  let p = document.getElementById('pesan').value.trim();
+  if(!p) return;
+  db.push({nama:nama, pesan:p, jam: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('pesan').value="";
+}
+document.getElementById('pesan').addEventListener('keydown', e=>{ if(e.key==='Enter') kirim() });
+db.on('child_added', snap=>{
+  let d = snap.val();
+  let div = document.createElement('div');
+  div.className = 'msg' + (d.nama===nama ? ' me' : '');
+  div.innerHTML = "<b>"+d.nama+"</b>"+d.pesan+"<span>"+(d.jam||"")+"</span>";
+  document.getElementById('chat').appendChild(div);
+  document.getElementById('chat').scrollTop = 999999;
+});
+</script>
+</body>
+</html>
