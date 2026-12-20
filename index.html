@@ -5,29 +5,47 @@
 <title>Ryux Chat</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:#ece5dd;margin:0;display:flex;flex-direction:column;height:100vh}
-header{background:#075e54;color:#fff;padding:12px 15px;font-weight:700;font-size:18px}
+body{font-family:sans-serif;background:#ece5dd;margin:0;height:100vh;display:flex;flex-direction:column}
+header{background:#075e54;color:#fff;padding:12px 15px;font-weight:700}
+#login{background:#fff;margin:20px;padding:20px;border-radius:12px}
+#login input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+#login button{width:100%;padding:12px;background:#25d366;border:none;color:#fff;font-weight:700;border-radius:10px}
+#main{display:none;flex-direction:column;flex:1}
+#kontak{background:#fff;padding:10px;display:flex;gap:6px}
+#kontak input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px}
+#kontak button{padding:10px 14px;background:#075e54;color:#fff;border:none;border-radius:10px}
 #chat{flex:1;overflow:auto;padding:10px}
 .msg{background:#fff;padding:8px 12px;border-radius:10px;margin:6px 0;max-width:80%;width:fit-content}
 .me{background:#dcf8c6;margin-left:auto}
-.msg b{font-size:12px;color:#075e54}
-.msg span{font-size:10px;color:#888;display:block;text-align:right}
 .bar{display:flex;background:#fff;padding:8px;gap:6px}
-input{flex:1;padding:12px;border:none;background:#f0f2f5;border-radius:20px;outline:none}
-button{padding:12px 16px;background:#25d366;border:none;color:#fff;font-weight:700;border-radius:50%}
+.bar input{flex:1;padding:12px;border:none;background:#f0f2f5;border-radius:20px;outline:none}
+.bar button{padding:12px 16px;background:#25d366;border:none;color:#fff;font-weight:700;border-radius:50%}
+small{color:#666}
 </style>
 </head>
 <body>
-<header>Ryux Chat 💬</header>
+<header>Ryux Chat 💬 <span id="nomorKu" style="font-size:12px;font-weight:400"></span></header>
+<div id="login">
+<h3>Masuk dulu</h3>
+<input id="nama" placeholder="Nama lu">
+<input id="nomor" placeholder="Nomor lu">
+<button onclick="masuk()">Masuk</button>
+</div>
+<div id="main">
+<div id="kontak">
+<input id="teman" placeholder="Nomor temen lu">
+<button onclick="chatTeman()">Chat</button>
+</div>
+<div style="padding:0 10px"><small id="info">Belum pilih temen</small></div>
 <div id="chat"></div>
 <div class="bar">
 <input id="pesan" placeholder="Ketik pesan...">
 <button onclick="kirim()">➤</button>
 </div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-let nama = prompt("Nama lu siapa?") || "Anon";
 const firebaseConfig = {
   apiKey: "AIzaSyApdyxnn2cnaEaHCxRPkw337kLqwm3tho0",
   authDomain: "ryuxwhatsapplitenomorhtml.firebaseapp.com",
@@ -39,22 +57,42 @@ const firebaseConfig = {
   measurementId: "G-JH7NMVBDCW"
 };
 firebase.initializeApp(firebaseConfig);
-const db = firebase.database().ref("chat");
+const db = firebase.database();
+let nama="", nomorKu="", room="", ref=null;
+function masuk(){
+  nama = document.getElementById('nama').value.trim();
+  nomorKu = document.getElementById('nomor').value.trim();
+  if(!nama || !nomorKu) return alert("Isi nama + nomor dulu");
+  document.getElementById('login').style.display='none';
+  document.getElementById('main').style.display='flex';
+  document.getElementById('nomorKu').innerText = "• "+nama+" ("+nomorKu+")";
+}
+function chatTeman(){
+  let t = document.getElementById('teman').value.trim();
+  if(!t) return alert("Isi nomor temen dulu");
+  if(ref) ref.off();
+  document.getElementById('chat').innerHTML="";
+  let arr = [nomorKu, t].sort();
+  room = arr.join("_");
+  document.getElementById('info').innerText = "Chat sama: "+t;
+  ref = db.ref("private/"+room);
+  ref.on('child_added', snap=>{
+    let d = snap.val();
+    let div = document.createElement('div');
+    div.className = 'msg' + (d.nomor===nomorKu ? ' me' : '');
+    div.innerHTML = "<b>"+d.nama+"</b><br>"+d.pesan;
+    document.getElementById('chat').appendChild(div);
+    document.getElementById('chat').scrollTop = 999999;
+  });
+}
 function kirim(){
+  if(!room) return alert("Pilih temen dulu, isi nomor temen + pencet Chat");
   let p = document.getElementById('pesan').value.trim();
   if(!p) return;
-  db.push({nama:nama, pesan:p, jam: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
+  ref.push({nama:nama, nomor:nomorKu, pesan:p});
   document.getElementById('pesan').value="";
 }
 document.getElementById('pesan').addEventListener('keydown', e=>{ if(e.key==='Enter') kirim() });
-db.on('child_added', snap=>{
-  let d = snap.val();
-  let div = document.createElement('div');
-  div.className = 'msg' + (d.nama===nama ? ' me' : '');
-  div.innerHTML = "<b>"+d.nama+"</b>"+d.pesan+"<span>"+(d.jam||"")+"</span>";
-  document.getElementById('chat').appendChild(div);
-  document.getElementById('chat').scrollTop = 999999;
-});
 </script>
 </body>
 </html>
