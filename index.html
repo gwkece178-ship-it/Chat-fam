@@ -113,9 +113,7 @@ function masukLangsung(){
   document.getElementById('main').style.display='block';
   document.getElementById('akun').innerText=nama;
   tampilKontak();  // Online status
-  let onlineRef = db.ref('online/'+nomorKu);
-  onlineRef.set(true);
-  onlineRef.onDisconnect().remove();
+
 }
 function masuk(){
   nama=document.getElementById('nama').value.trim();
