@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kyro MENTOK</title>
+<title>Kyro Chat</title>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#111b21;color:#fff;overflow-x:hidden}
+*{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}body{background:#111b21;color:#fff;overflow-x:hidden}
 #loading{position:fixed;inset:0;background:#111b21;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999}
-#loading h1{font-size:42px;margin:0}#loading h1 span{color:#25d366}
+#loading h1{font-size:42px}#loading h1 span{color:#25d366}
 #login{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
 #login h1{font-size:40px}#login h1 span{color:#25d366}
-/* INI YG BIKIN GAK MENTOK TADI, UDAH GUA LEPAS MAX-WIDTH NYA */
 input{padding:13px;border:none;border-radius:10px;width:100%;max-width:320px;font-size:16px;background:#2a3942;color:#fff;outline:none}
 button{padding:13px;border:none;border-radius:10px;width:100%;font-size:16px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer;max-width:none!important}
 #main{display:none;height:100dvh;flex-direction:column}
@@ -17,7 +16,8 @@ button{padding:13px;border:none;border-radius:10px;width:100%;font-size:16px;bac
 #list{flex:1;overflow:auto;width:100%}
 .kontak{width:100%!important;max-width:none!important;background:#111b21;text-align:left;padding:14px 0 14px 16px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;border-radius:0!important}
 .kontak b{font-size:18px}.kontak small{color:#8696a0}
-.del{background:#ff3b30!important;padding:12px 14px!important;width:80px!important;max-width:none!important;min-width:70px;font-size:13px;flex-shrink:0;margin:0!important;border-radius:0!important}
+/* HAPUS - 0 JARAK KANAN, NEMPEL SUDUT */
+.del{background:#ff3b30!important;padding:0!important;width:90px!important;max-width:none!important;align-self:stretch!important;font-size:14px;flex-shrink:0;margin:0!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
 #fab{position:fixed;right:18px;bottom:18px;width:56px!important;height:56px;border-radius:50%!important;background:#25d366;font-size:28px;z-index:100}
 #pilihPage,#baruPage{display:none;height:100dvh;flex-direction:column;background:#0b141a}
 .topbar{background:#202c33;padding:14px;display:flex;gap:12px;align-items:center}
@@ -34,11 +34,14 @@ button{padding:13px;border:none;border-radius:10px;width:100%;font-size:16px;bac
 .bubble.kiri{background:#202c33;align-self:flex-start;margin-left:0;margin-right:auto;border-radius:0 10px 10px 10px}
 .bubble img,.bubble video{max-width:100%;border-radius:8px}
 .tick{font-size:11px;float:right;margin-left:6px}.tick.blue{color:#53bdeb}
-#inputBar{display:flex;gap:8px;padding:10px 0 10px 10px!important;background:#202c33;flex-shrink:0}
-#inputBar input{flex:1;border-radius:10px;max-width:none!important}#inputBar button{width:60px!important;border-radius:0!important;margin:0!important}
+/* BAR BAWAH - 0 JARAK SEMUA, GAP 0, PADDING 0, KOTAK */
+#inputBar{display:flex;gap:0!important;padding:0!important;margin:0!important;background:#202c33;flex-shrink:0;width:100%}
+#inputBar label{border-radius:0!important;margin:0!important;padding:14px 16px!important;background:#2a3942!important;display:flex;align-items:center;justify-content:center}
+#inputBar input{flex:1;border-radius:0!important;max-width:none!important;margin:0!important;padding:14px!important}
+#inputBar button{width:64px!important;border-radius:0!important;margin:0!important;padding:14px 0!important}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:9999}
 #viewer img,#viewer video{max-width:95%;max-height:90%}
-.rowKontak{display:flex;align-items:center;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+.rowKontak{display:flex;align-items:stretch!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;min-height:72px}
 </style></head>
 <body>
 <div id="loading"><h1>Kyro <span>Chat</span></h1><p>Loading...</p></div>
@@ -59,7 +62,7 @@ button{padding:13px;border:none;border-radius:10px;width:100%;font-size:16px;bac
 <input class="field" id="nomorBaru" placeholder="Tambah nomor telepon  contoh: 0812..." oninput="cekSimpan()" inputmode="numeric">
 <button id="simpanBtn" disabled onclick="simpanKontak()">Simpan</button>
 </div>
-<div id="chatPage"><div id="chatHead"><button onclick="tutupChat()" style="width:auto;background:none;font-size:22px">←</button><div><b id="chatNama"></b><br><small id="chatStatus"></small></div></div><div id="pesan"></div><div id="inputBar"><label style="background:#2a3942;padding:12px;border-radius:10px;cursor:pointer">📎<input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="kirimFile(this)"></label><input id="teks" placeholder="Ketik pesan..."><button onclick="kirimPesan()">➤</button></div></div>
+<div id="chatPage"><div id="chatHead"><button onclick="tutupChat()" style="width:auto;background:none;font-size:22px">←</button><div><b id="chatNama"></b><br><small id="chatStatus"></small></div></div><div id="pesan"></div><div id="inputBar"><label>📎<input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="kirimFile(this)"></label><input id="teks" placeholder="Ketik pesan..."><button onclick="kirimPesan()">➤</button></div></div>
 <div id="viewer" onclick="this.style.display='none'"><div id="viewerBox"></div></div>
 <script>
 var firebaseConfig={apiKey:"AIzaSyApdyxnn2cnaEaHCxRPkw337klqwm3tho0",authDomain:"ryuxwhatsapplitenomorhtml.firebaseapp.com",databaseURL:"https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ryuxwhatsapplitenomorhtml",storageBucket:"ryuxwhatsapplitenomorhtml.firebasestorage.app",messagingSenderId:"443056026105",appId:"1:443056026105:web:70a591ded6ac1d6fcacd28"};
