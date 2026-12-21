@@ -92,7 +92,7 @@ function tampilPesan(key,d){ let div=document.createElement('div'); div.id='msg-
   } else {
     isi += '<img src="'+d.file+'" style="max-width:100%;border-radius:10px">';
   }
-           } }} div.innerHTML=isi; document.getElementById('chatBox').appendChild(div); document.getElementById('chatBox').scrollTop=99999; }
+           } } div.innerHTML=isi; document.getElementById('chatBox').appendChild(div); document.getElementById('chatBox').scrollTop=99999; }
 function tandaiDibaca(){ if(!ref) return; ref.once('value',snap=>{snap.forEach(c=>{let d=c.val(); if(d.nomor!==nomorKu && d.status!=='read'){ref.child(c.key).update({status:'read'});}});}); }
 function kirim(){ if(!room) return; let p=document.getElementById('pesan').value.trim(); if(!p) return; let jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'}); db.ref("inbox/"+kontakAktif.nomor+"/"+nomorKu).set({nama:nama,nomor:nomorKu,last:p,jam:jam}); document.getElementById('pesan').value=""; }
 document.getElementById('pesan').addEventListener('keydown',e=>{if(e.key==='Enter')kirim()});
