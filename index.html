@@ -23,79 +23,42 @@ header{background:#202c33;padding:14px 16px;display:flex;justify-content:space-b
 .meta{display:flex;justify-content:flex-end;gap:5px;font-size:11px;color:#8696a0;margin-top:3px} .check{font-size:13px} .check.biru{color:#53bdeb}
 .bar{display:flex;background:#202c33;padding:8px;gap:6px} .bar input{flex:1;padding:12px;border:none;background:#2a3942;border-radius:20px;color:#fff} .bar button{width:46px;height:46px;border-radius:50%;background:#00a884;border:none;color:#fff;font-size:18px}
 .keluar{background:none;border:1px solid #8696a0;color:#8696a0;border-radius:15px;padding:5px 10px;font-size:12px}
-.hapus{background:none;border:none;color:#ff6b6b;font-size:18px;padding:8px}
+.hapus{background:#ff3b30;border:none;color:#fff;font-size:16px;padding:8px 12px;border-radius:20px}
 </style>
 </head>
 <body>
 <header><div><b style="font-size:20px">Ryux Chat</b><br><span id="akun" style="font-size:12px;color:#8696a0"></span></div><button class="keluar" onclick="keluar()" id="btnKeluar" style="display:none">Keluar</button></header>
-
 <div id="login"><h2>Masuk dulu</h2><p>Cuma sekali doang, abis itu otomatis masuk terus</p><input id="nama" placeholder="Nama lu, contoh: Fahri"><input id="nomor" placeholder="Nomor lu"><button onclick="masuk()">Masuk</button></div>
 <div id="pList" class="page"><div class="search">🔍 Cari atau mulai chat baru</div><div id="listKontak" style="flex:1;overflow:auto"></div><button class="fab" onclick="show('pAdd')">+</button></div>
 <div id="pAdd" class="page"><div class="topbar"><button onclick="show('pList')">←</button><b>Kontak baru</b></div><div class="form"><input id="namaBaru" placeholder="Nama depan, contoh: Gilang"><input id="nomorBaru" placeholder="Nomor telepon"><button onclick="simpanKontak()">Simpan</button></div></div>
-<div id="pChat" class="page"><div class="topbar"><button onclick="show('pList')">←</button><div style="flex:1"><b id="judulChat">Chat</b><br><small id="statusChat">Offline</small></div><button class="hapus" onclick="hapusKontakAktif()">🗑️</button></div><div id="chatBox"></div><div class="bar"><input id="pesan" placeholder="Ketik pesan..."><button onclick="kirim()">➤</button></div></div>
-
+<div id="pChat" class="page"><div class="topbar"><button onclick="show('pList')">←</button><div style="flex:1"><b id="judulChat">Chat</b><br><small id="statusChat">Offline</small></div><button class="hapus" onclick="hapusKontakAktif()">Hapus</button></div><div id="chatBox"></div><div class="bar"><input id="pesan" placeholder="Ketik pesan..."><button onclick="kirim()">➤</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyApdyxnn2cnaEaHCxRPkw337kLqwm3tho0",authDomain:"ryuxwhatsapplitenomorhtml.firebaseapp.com",databaseURL:"https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ryuxwhatsapplitenomorhtml",storageBucket:"ryuxwhatsapplitenomorhtml.firebasestorage.app",messagingSenderId:"443056026105",appId:"1:443056026105:web:70a591ded6ac1d6fcacd28",measurementId:"G-JH7NMVBDCW"};
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
 let nama="",nomorKu="",ref=null,room="",kontakAktif=null,kontakAktifIndex=-1,kontaks=JSON.parse(localStorage.getItem('ryux_kontak')||'[]');
+let dihapus=JSON.parse(localStorage.getItem('ryux_dihapus')||'[]');
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');}
 function saveKontak(){localStorage.setItem('ryux_kontak',JSON.stringify(kontaks));}
-function masuk(){
- nama=document.getElementById('nama').value.trim(); nomorKu=document.getElementById('nomor').value.trim().replace(/[^0-9]/g,'');
- if(!nama||!nomorKu) return alert("Isi nama + nomor lu dulu");
- localStorage.setItem('ryux_user',JSON.stringify({nama:nama,nomor:nomorKu})); mulai();
-}
+function masuk(){ nama=document.getElementById('nama').value.trim(); nomorKu=document.getElementById('nomor').value.trim().replace(/[^0-9]/g,''); if(!nama||!nomorKu) return alert("Isi nama + nomor lu dulu"); localStorage.setItem('ryux_user',JSON.stringify({nama:nama,nomor:nomorKu})); mulai(); }
 function mulai(){
- document.getElementById('login').style.display='none'; document.getElementById('btnKeluar').style.display='block';
- document.getElementById('akun').innerText=nama+" • "+nomorKu;
- let pres=db.ref("presence/"+nomorKu); pres.set({nama:nama,online:true,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
- pres.onDisconnect().set({nama:nama,online:false,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
- db.ref("inbox/"+nomorKu).on('child_added',snap=>{let d=snap.val(); if(!kontaks.find(k=>k.nomor===d.nomor)){kontaks.unshift({nama:d.nama,nomor:d.nomor}); saveKontak(); render();}});
+ document.getElementById('login').style.display='none'; document.getElementById('btnKeluar').style.display='block'; document.getElementById('akun').innerText=nama+" • "+nomorKu;
+ let pres=db.ref("presence/"+nomorKu); pres.set({nama:nama,online:true,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}); pres.onDisconnect().set({nama:nama,online:false,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+ db.ref("inbox/"+nomorKu).on('child_added',snap=>{let d=snap.val(); if(dihapus.includes(d.nomor)) return; if(!kontaks.find(k=>k.nomor===d.nomor)){kontaks.unshift({nama:d.nama,nomor:d.nomor}); saveKontak(); render();}});
  render(); show('pList');
 }
-function keluar(){ if(confirm("Mau keluar akun? Nanti harus daftar lagi lho")){ localStorage.removeItem('ryux_user'); location.reload(); } }
-function simpanKontak(){
- let n=document.getElementById('namaBaru').value.trim(); let no=document.getElementById('nomorBaru').value.trim().replace(/[^0-9]/g,'');
- if(!n||!no) return alert("Isi nama + nomor temen dulu");
- if(no===nomorKu) return alert("Itu nomor lu sendiri! Gak bisa chat sama diri sendiri. Isi nomor temen lu");
- if(kontaks.find(k=>k.nomor===no)) return alert("Udah ada di list");
- kontaks.push({nama:n,nomor:no}); saveKontak(); document.getElementById('namaBaru').value=""; document.getElementById('nomorBaru').value=""; render(); show('pList');
-}
-function hapusKontak(i,e){ if(e) e.stopPropagation(); let k=kontaks[i]; if(!confirm("Hapus kontak "+k.nama+" ? Chatnya gak bakal kehapus di HP dia, cuma di HP lu doang.")) return; kontaks.splice(i,1); saveKontak(); render(); }
-function hapusKontakAktif(){ if(kontakAktifIndex>=0){ hapusKontak(kontakAktifIndex); show('pList'); } }
-function render(){
- let el=document.getElementById('listKontak');
- if(!kontaks.length){el.innerHTML='<div class="empty">Belum ada chat<br>Pencet + buat chat baru<br>Atau tunggu temen chat lu, otomatis muncul</div>';return;}
- el.innerHTML=kontaks.map((k,i)=>`<div class="kontak" onclick="bukaChat(${i})"><div class="ava">${k.nama[0].toUpperCase()}<span class="dot" id="dot-${k.nomor}"></span></div><div style="flex:1"><b>${k.nama}</b><br><small id="stat-${k.nomor}">Offline</small></div><button class="hapus" onclick="hapusKontak(${i},event)">🗑️</button></div>`).join('');
- kontaks.forEach(k=>{ db.ref("presence/"+k.nomor).on('value',s=>{let d=s.val();let dot=document.getElementById('dot-'+k.nomor);let st=document.getElementById('stat-'+k.nomor);if(!d||!dot)return;dot.className='dot'+(d.online?' on':'');if(st){st.innerText=d.online?'Online':'Terakhir dilihat '+d.last;st.className=d.online?'on':'';} if(kontakAktif&&kontakAktif.nomor===k.nomor){let sc=document.getElementById('statusChat');sc.innerText=d.online?'Online':'Terakhir dilihat '+d.last;sc.className=d.online?'on':'';}}); });
-}
-function bukaChat(i){
- let k=kontaks[i]; kontakAktif=k; kontakAktifIndex=i; document.getElementById('judulChat').innerText=k.nama;
- if(ref) ref.off(); document.getElementById('chatBox').innerHTML="";
- room=[nomorKu,k.nomor].sort().join("_"); ref=db.ref("private/"+room);
- ref.on('child_added',snap=>{tampilPesan(snap.key,snap.val()); tandaiDibaca();});
- ref.on('child_changed',snap=>{let el=document.getElementById('msg-'+snap.key); if(el){let d=snap.val(); let c=el.querySelector('.check'); if(c){c.innerText='✓✓'; c.className='check'+(d.status==='read'?' biru':'');}}});
- show('pChat');
-}
-function tampilPesan(key,d){
- let div=document.createElement('div'); div.id='msg-'+key; div.className='msg'+(d.nomor===nomorKu?' me':'');
- let centang=""; if(d.nomor===nomorKu){centang=`<span class="check ${d.status==='read'?'biru':''}">${d.status==='sent'?'✓':'✓✓'}</span>`;}
- div.innerHTML=d.pesan+`<div class="meta"><span>${d.jam||''}</span>${centang}</div>`;
- document.getElementById('chatBox').appendChild(div); document.getElementById('chatBox').scrollTop=99999;
-}
+function keluar(){ if(confirm("Mau keluar akun?")){ localStorage.removeItem('ryux_user'); location.reload(); } }
+function simpanKontak(){ let n=document.getElementById('namaBaru').value.trim(); let no=document.getElementById('nomorBaru').value.trim().replace(/[^0-9]/g,''); if(!n||!no) return alert("Isi nama + nomor temen dulu"); if(no===nomorKu) return alert("Itu nomor lu sendiri!"); if(kontaks.find(k=>k.nomor===no)) return alert("Udah ada di list"); dihapus=dihapus.filter(x=>x!==no); localStorage.setItem('ryux_dihapus',JSON.stringify(dihapus)); kontaks.push({nama:n,nomor:no}); saveKontak(); document.getElementById('namaBaru').value=""; document.getElementById('nomorBaru').value=""; render(); show('pList'); }
+function hapusKontak(i,e){ if(e) e.stopPropagation(); let k=kontaks[i]; if(!confirm("Hapus "+k.nama+" ?")) return; dihapus.push(k.nomor); localStorage.setItem('ryux_dihapus',JSON.stringify(dihapus)); db.ref("inbox/"+nomorKu+"/"+k.nomor).remove(); kontaks.splice(i,1); saveKontak(); render(); }
+function hapusKontakAktif(){ if(kontakAktifIndex>=0){ let idx=kontakAktifIndex; kontakAktifIndex=-1; hapusKontak(idx); show('pList'); } }
+function render(){ let el=document.getElementById('listKontak'); if(!kontaks.length){el.innerHTML='<div class="empty">Belum ada chat<br>Pencet + buat chat baru</div>';return;} el.innerHTML=kontaks.map((k,i)=>`<div class="kontak" onclick="bukaChat(${i})"><div class="ava">${k.nama[0].toUpperCase()}<span class="dot" id="dot-${k.nomor}"></span></div><div style="flex:1"><b>${k.nama}</b><br><small id="stat-${k.nomor}">Offline</small></div><button class="hapus" onclick="hapusKontak(${i},event)">Hapus</button></div>`).join(''); kontaks.forEach(k=>{ db.ref("presence/"+k.nomor).on('value',s=>{let d=s.val();let dot=document.getElementById('dot-'+k.nomor);let st=document.getElementById('stat-'+k.nomor);if(!d||!dot)return;dot.className='dot'+(d.online?' on':'');if(st){st.innerText=d.online?'Online':'Terakhir dilihat '+d.last;st.className=d.online?'on':'';} if(kontakAktif&&kontakAktif.nomor===k.nomor){let sc=document.getElementById('statusChat');sc.innerText=d.online?'Online':'Terakhir dilihat '+d.last;sc.className=d.online?'on':'';}}); }); }
+function bukaChat(i){ let k=kontaks[i]; kontakAktif=k; kontakAktifIndex=i; document.getElementById('judulChat').innerText=k.nama; if(ref) ref.off(); document.getElementById('chatBox').innerHTML=""; room=[nomorKu,k.nomor].sort().join("_"); ref=db.ref("private/"+room); ref.on('child_added',snap=>{tampilPesan(snap.key,snap.val()); tandaiDibaca();}); ref.on('child_changed',snap=>{let el=document.getElementById('msg-'+snap.key); if(el){let d=snap.val(); let c=el.querySelector('.check'); if(c){c.innerText='✓✓'; c.className='check'+(d.status==='read'?' biru':'');}}}); show('pChat'); }
+function tampilPesan(key,d){ let div=document.createElement('div'); div.id='msg-'+key; div.className='msg'+(d.nomor===nomorKu?' me':''); let centang=""; if(d.nomor===nomorKu){centang=`<span class="check ${d.status==='read'?'biru':''}">${d.status==='sent'?'✓':'✓✓'}</span>`;} div.innerHTML=d.pesan+`<div class="meta"><span>${d.jam||''}</span>${centang}</div>`; document.getElementById('chatBox').appendChild(div); document.getElementById('chatBox').scrollTop=99999; }
 function tandaiDibaca(){ if(!ref) return; ref.once('value',snap=>{snap.forEach(c=>{let d=c.val(); if(d.nomor!==nomorKu && d.status!=='read'){ref.child(c.key).update({status:'read'});}});}); }
-function kirim(){
- if(!room) return; let p=document.getElementById('pesan').value.trim(); if(!p) return;
- let jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
- ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'});
- db.ref("inbox/"+kontakAktif.nomor+"/"+nomorKu).set({nama:nama,nomor:nomorKu,last:p,jam:jam});
- document.getElementById('pesan').value="";
-}
+function kirim(){ if(!room) return; let p=document.getElementById('pesan').value.trim(); if(!p) return; let jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'}); db.ref("inbox/"+kontakAktif.nomor+"/"+nomorKu).set({nama:nama,nomor:nomorKu,last:p,jam:jam}); document.getElementById('pesan').value=""; }
 document.getElementById('pesan').addEventListener('keydown',e=>{if(e.key==='Enter')kirim()});
-let saved=JSON.parse(localStorage.getItem('ryux_user')||'null');
-if(saved){ nama=saved.nama; nomorKu=saved.nomor; mulai(); }
+let saved=JSON.parse(localStorage.getItem('ryux_user')||'null'); if(saved){ nama=saved.nama; nomorKu=saved.nomor; mulai(); }
 </script>
 </body>
 </html>
