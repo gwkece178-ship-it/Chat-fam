@@ -1,0 +1,14 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Kyrochat",
+  "orientation": "any",
+  "scope": "/Chat-fam/",
+  "short_name": "Kyrochat",
+  "start_url": "/Chat-fam/",
+  "theme_color": "rgb(0, 184, 148)",
+  "id": "/Chat-fam/",
+  "description": "Aplikasi chat online KyroChat untuk mengirim dan menerima pesan",
+  "lang": "id"
+}
