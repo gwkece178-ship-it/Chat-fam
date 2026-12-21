@@ -1,14 +1,35 @@
-here<!DOCTYPE html>
+<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KyroChat</title>
-<style>body{font-family:sans-serif;background:#0b141a;color:#fff;margin:0}header{background:#075e54;padding:12px}input,button{padding:10px;margin:5px;border-radius:8px;border:none}button{background:#25d366;font-weight:bold}#login{padding:20px}#main{display:none;padding:15px}</style>
-</head><body>
-<header><b>KyroChat</b></header>
+<style>
+body{font-family:sans-serif;background:#0b141a;color:#fff;margin:0}
+header{background:#075e54;padding:12px;display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+input,button{padding:11px;margin:5px;border-radius:10px;border:none}
+input{width:85%}
+button{background:#25d366;font-weight:bold;padding:11px 18px}
+#login{padding:20px;text-align:center}
+#main{display:none}
+#chatBox{height:55vh;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bubble{background:#005c4b;padding:9px 12px;border-radius:12px;max-width:80%;align-self:flex-end}
+.bubble img,.bubble video{max-width:100%;border-radius:10px}
+#bar{display:flex;padding:8px;background:#202c33}
+#bar input{flex:1}
+</style></head><body>
+<header><div class="logo">💬</div><b>KyroChat</b></header>
 <div id="login"><h2>Masuk dulu</h2>
 <input id="nama" placeholder="Nama"><br>
 <input id="nomor" placeholder="Nomor"><br>
 <button onclick="masuk()">Masuk</button></div>
-<div id="main"><h3 id="akun"></h3><p>Berhasil masuk! Chat-nya nyusul ya.</p></div>
+<div id="main">
+<div id="akun" style="padding:10px"></div>
+<div id="chatBox"></div>
+<div id="bar">
+<input id="pesan" placeholder="Ketik pesan...">
+<input type="file" id="fileInput" accept="image/*,video/*" style="display:none">
+<button onclick="document.getElementById('fileInput').click()">📷</button>
+<button onclick="kirim()">Kirim</button>
+</div></div>
 <script>
 let nama="",nomorKu="";
 function masuk(){
@@ -18,5 +39,40 @@ function masuk(){
   document.getElementById('login').style.display='none';
   document.getElementById('main').style.display='block';
   document.getElementById('akun').innerText=nama+" - "+nomorKu;
+  tampilChat();
 }
+function tampilChat(){
+  let chat=JSON.parse(localStorage.getItem('kyrochat')||'[]');
+  let box=document.getElementById('chatBox');
+  box.innerHTML="";
+  chat.forEach(c=>{
+    let d=document.createElement('div');d.className='bubble';
+    if(c.file){
+      if(c.tipe.startsWith('video')){d.innerHTML='<video controls src="'+c.file+'"></video>';}
+      else{d.innerHTML='<img src="'+c.file+'">';}
+    } else {d.innerText=c.nama+": "+c.pesan;}
+    box.appendChild(d);
+  });
+  box.scrollTop=99999;
+}
+function kirim(){
+  let p=document.getElementById('pesan').value.trim();
+  if(!p)return;
+  let chat=JSON.parse(localStorage.getItem('kyrochat')||'[]');
+  chat.push({nama:nama,pesan:p});
+  localStorage.setItem('kyrochat',JSON.stringify(chat));
+  document.getElementById('pesan').value="";
+  tampilChat();
+}
+document.getElementById('fileInput').addEventListener('change',function(){
+  let f=this.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=function(){
+    let chat=JSON.parse(localStorage.getItem('kyrochat')||'[]');
+    chat.push({nama:nama,file:r.result,tipe:f.type});
+    localStorage.setItem('kyrochat',JSON.stringify(chat));
+    tampilChat();
+  };
+  r.readAsDataURL(f);
+});
 </script></body></html>
