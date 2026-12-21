@@ -1,99 +1,66 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KyroChat</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<title>Kyro Chat</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-body{font-family:sans-serif;background:#0b141a;color:#fff;margin:0}
-header{background:#075e54;padding:12px;display:flex;align-items:center;gap:10px}
-.logo{width:40px;height:40px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
-input,button{padding:11px;margin:5px;border-radius:10px;border:none}
-input{width:85%}
-button{background:#25d366;font-weight:bold;padding:11px 16px}
-#login{padding:20px;text-align:center}
-#main{display:none}
-#topbar{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#202c33}
-#kontakList{padding:10px;padding-bottom:90px}
-.kontak{background:#202c33;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.kontakBtns{display:flex;gap:5px}
-.btnHapus{background:#ff3b30 !important;color:#fff;padding:11px 12px !important}
-#chatPage{display:none}
-#chatBox{height:62vh;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-.bubble{background:#005c4b;padding:8px 11px;border-radius:12px;max-width:70%;align-self:flex-end;font-size:14px}
-.bubble.other{background:#202c33;align-self:flex-start}
-.bubble img{max-width:180px;border-radius:8px;display:block;cursor:pointer}
-.bubble video{max-width:180px;border-radius:8px}
-#bar{display:flex;padding:8px;background:#202c33;position:fixed;bottom:0;left:0;right:0}
-#bar input{flex:1;margin:0 4px}
-#popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center}
-#popupBox{background:#202c33;padding:20px;border-radius:15px;width:85%;text-align:center}
+*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#111b21;color:#fff}
+#loading{position:fixed;inset:0;background:#111b21;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999}
+#loading h1{font-size:42px;margin:0}#loading h1 span{color:#25d366}#loading p{color:#888}
+#login{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#login h1{font-size:40px}#login h1 span{color:#25d366}
+input,button{padding:13px;border:none;border-radius:10px;width:100%;max-width:320px;font-size:16px}
+input{background:#2a3942;color:#fff;outline:none}button{background:#25d366;color:#fff;font-weight:bold;cursor:pointer}
+#main{display:none;height:100vh;flex-direction:column}
+#head{background:#202c33;padding:14px;display:flex;justify-content:space-between;align-items:center}
+#list{flex:1;overflow:auto}
+.kontak{padding:14px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.kontak b{font-size:16px}.kontak small{color:#8696a0}
+.del{background:#ff3b30;padding:6px 10px;width:auto;font-size:12px}
+#fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#25d366;font-size:28px;z-index:100}
+#chatPage{display:none;height:100vh;flex-direction:column;background:#0b141a}
+#chatHead{background:#202c33;padding:12px;display:flex;gap:10px;align-items:center}
+#pesan{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:75%;padding:8px 10px;border-radius:10px;background:#005c4b;align-self:flex-end;word-break:break-word}
+.bubble.kiri{background:#202c33;align-self:flex-start}
+.bubble img,.bubble video{max-width:100%;border-radius:8px;cursor:pointer}
+.tick{font-size:11px;float:right;margin-left:6px}.tick.blue{color:#53bdeb}
+#inputBar{display:flex;gap:8px;padding:10px;background:#202c33}
+#inputBar input{flex:1}#inputBar button{width:60px}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:9999}
+#viewer img,#viewer video{max-width:95%;max-height:90%}
+</style></head>
+<body>
 
+<div id="loading"><h1>Kyro <span>Chat</span></h1><p>Loading...</p></div>
 
-
-#imgModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:10000;align-items:center;justify-content:center}
-#imgModal img{max-width:95%;max-height:90%;border-radius:10px}
-.ticks{font-size:11px;margin-left:5px;color:#aaa}
-.ticks.blue{color:#53bdeb}
-#fab{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#25d366;font-size:32px;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.5);padding:0}
-</style></head><body>
-
-  <!-- LOADING -->
-<div id="loading" style="position:fixed; inset:0; background:#0f1a1e; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999;">
-  <div style="width:90px; height:90px; background:#22c55e; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:50px;">💬</div>
-  <div style="color:white; font-size:36px; font-weight:800; margin-top:15px;">KyroChat</div>
-  <div style="color:#888; font-size:18px;">by Kyro</div>
-  <div style="width:200px; height:6px; background:#333; border-radius:10px; margin-top:20px; overflow:hidden;">
-    <div id="loadBar" style="width:0%; height:100%; background:#22c55e; transition:width 0.2s;"></div>
-  </div>
+<div id="login">
+<h1>Kyro <span>Chat</span></h1>
+<input id="nama" placeholder="Nama lu">
+<input id="nomor" placeholder="Nomor lu, contoh 0812...">
+<button onclick="masuk()">Masuk</button>
 </div>
 
-<script>
-  // Loading jalan sendiri, gak nunggu Firebase
-  let p = 0;
-  let bar = document.getElementById('loadBar');
-  let timer = setInterval(() => {
-    p += 10;
-    if(bar) bar.style.width = p + '%';
-    if(p >= 100){
-      clearInterval(timer);
-      let load = document.getElementById('loading');
-      if(load) load.style.display = 'none';
-    }
-  }, 150);
-</script>
-<header><div class="logo">💬</div><b>KyroChat</b></header>
-<div id="login"><h2>Masuk dulu</h2>
-<input id="nama" placeholder="Nama"><br>
-<input id="nomor" placeholder="Nomor"><br>
-<button onclick="masuk()">Masuk</button></div>
 <div id="main">
-<div id="topbar"><b id="akun"></b><span style="color:#aaa;font-size:12px">KyroChat</span></div>
-<div id="kontakList"></div>
-<button id="fab" onclick="bukaPopup()">+</button>
+<div id="head"><b>Kyro Chat</b><span id="userNama"></span></div>
+<div id="list"></div>
+<button id="fab" onclick="tambahKontak()">+</button>
+</div>
+
 <div id="chatPage">
-<button onclick="kembali()">← Kembali</button>
-<b id="chatNama" style="padding:10px;display:block"></b>
-<div id="chatBox"></div>
-<div id="bar">
-<input id="pesan" placeholder="Ketik pesan...">
-<input type="file" id="fileInput" accept="image/*,video/*" style="display:none">
-<button onclick="document.getElementById('fileInput').click()">📷</button>
-<button onclick="kirim()">Kirim</button>
-</div></div></div>
-<div id="popup"><div id="popupBox"><h3>Tambah Kontak</h3>
-<input id="kontakNama" placeholder="Nama teman"><br>
-<input id="kontakNomor" placeholder="Nomor teman"><br>
-<button onclick="simpanKontak()">Simpan</button>
-<button onclick="tutupPopup()" style="background:#555">Batal</button></div></div>
-<div id="imgModal" onclick="tutupFoto()"><img id="imgBesar"></div>
+<div id="chatHead"><button onclick="tutupChat()" style="width:auto;background:none;font-size:22px">←</button><div><b id="chatNama"></b><br><small id="chatStatus"></small></div></div>
+<div id="pesan"></div>
+<div id="inputBar">
+<label style="background:#2a3942;padding:12px;border-radius:10px;cursor:pointer">📎<input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="kirimFile(this)"></label>
+<input id="teks" placeholder="Ketik pesan...">
+<button onclick="kirimPesan()">➤</button>
+</div>
+</div>
+
+<div id="viewer" onclick="this.style.display='none'"><div id="viewerBox"></div></div>
+
 <script>
-let p=0;let loadInt=setInterval(()=>{
-  p+=4;document.getElementById('loadfill').style.width=p+'%';
-  if(p>=100){clearInterval(loadInt);setTimeout(()=>{document.getElementById('splash').style.display='none';},400);}
-},90);
-function bukaFoto(src){document.getElementById('imgBesar').src=src;document.getElementById('imgModal').style.display='flex';}
-function tutupFoto(){document.getElementById('imgModal').style.display='none';}
-const firebaseConfig = {
+var firebaseConfig={
   apiKey: "AIzaSyApdyxnn2cnaEaHCxRPkw337klqwm3tho0",
   authDomain: "ryuxwhatsapplitenomorhtml.firebaseapp.com",
   databaseURL: "https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -104,123 +71,101 @@ const firebaseConfig = {
   measurementId: "G-JH7NMVBDCW"
 };
 firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-let nama="",nomorKu="",kontakAktif=null,room="";
-let saved=JSON.parse(localStorage.getItem('kyro_user')||'null');
-if(saved){nama=saved.nama;nomorKu=saved.nomor;setTimeout(masukLangsung,100);}
-function masukLangsung(){
-  document.getElementById('login').style.display='none';
-  document.getElementById('main').style.display='block';
-  document.getElementById('akun').innerText=nama;
-  tampilKontak();  // Online status
+var db=firebase.database();
 
+var nama="",nomorKu="",kontakAktif="",kontakAktifNama="";
+var kontakList=JSON.parse(localStorage.getItem('kyro_kontak')||'[]');
+
+setTimeout(()=>{document.getElementById('loading').style.display='none';cekLogin();},1500);
+
+function cekLogin(){
+ var u=JSON.parse(localStorage.getItem('kyro_user')||'null');
+ if(u){nama=u.nama;nomorKu=u.nomor;masukLangsung();}
 }
 function masuk(){
-  nama=document.getElementById('nama').value.trim();
-  nomorKu=document.getElementById('nomor').value.trim().replace(/[^0-9]/g,'');
-  if(!nama||!nomorKu){alert("Isi nama + nomor dulu");return;}
-  localStorage.setItem('kyro_user',JSON.stringify({nama:nama,nomor:nomorKu}));
-  masukLangsung();
+ nama=document.getElementById('nama').value.trim();
+ nomorKu=document.getElementById('nomor').value.trim().replace(/[^0-9]/g,'');
+ if(!nama||!nomorKu){alert("Isi nama + nomor dulu");return;}
+ localStorage.setItem('kyro_user',JSON.stringify({nama:nama,nomor:nomorKu}));
+ masukLangsung();
 }
-function getKontak(){return JSON.parse(localStorage.getItem('kyro_kontak')||'[]');}
+function masukLangsung(){
+ document.getElementById('login').style.display='none';
+ document.getElementById('main').style.display='flex';
+ document.getElementById('userNama').textContent=nama;
+ db.ref('users/'+nomorKu).set({nama:nama,nomor:nomorKu,online:true});
+ db.ref('users/'+nomorKu+'/online').onDisconnect().set(false);
+ tampilKontak();
+}
+function tambahKontak(){
+ var n=prompt("Nama kontak:"); if(!n) return;
+ var no=prompt("Nomor kontak:"); if(!no) return;
+ no=no.replace(/[^0-9]/g,'');
+ kontakList.push({nama:n,nomor:no}); localStorage.setItem('kyro_kontak',JSON.stringify(kontakList)); tampilKontak();
+}
+function hapusKontak(no){
+ if(!confirm("Hapus kontak ini?")) return;
+ kontakList=kontakList.filter(k=>k.nomor!==no); localStorage.setItem('kyro_kontak',JSON.stringify(kontakList)); tampilKontak();
+}
 function tampilKontak(){
-  let k=getKontak();let list=document.getElementById('kontakList');
-  document.getElementById('chatPage').style.display='none';
-  document.getElementById('kontakList').style.display='block';
-  document.getElementById('fab').style.display='flex';
-  if(k.length==0){list.innerHTML='<p style="text-align:center;color:#aaa">Belum ada kontak.<br>Pencet tombol + di pojok kanan bawah.</p>';return;}
-  list.innerHTML="";
-  k.forEach((c,i)=>{
-    let d=document.createElement('div');d.className='kontak';
-    d.innerHTML='<b>'+c.nama+'<br><small>'+c.nomor+'</small></b><div class="kontakBtns"><button onclick="bukaChat('+i+')">Chat</button><button class="btnHapus" onclick="hapusKontak('+i+')">🗑️</button></div>';
-    list.appendChild(d);
+ var h=document.getElementById('list'); h.innerHTML="";
+ if(kontakList.length==0) h.innerHTML="<p style='text-align:center;color:#888;margin-top:30px'>Belum ada kontak<br>Pencet + di bawah kanan</p>";
+ kontakList.forEach(k=>{
+  var d=document.createElement('div'); d.className='kontak';
+  d.innerHTML="<div onclick=\"bukaChat('"+k.nomor+"','"+k.nama+"')\"><b>"+k.nama+"</b><br><small id='st-"+k.nomor+"'>...</small></div><button class='del' onclick=\"hapusKontak('"+k.nomor+"')\">Hapus</button>";
+  h.appendChild(d);
+  db.ref('users/'+k.nomor+'/online').on('value',s=>{
+   var el=document.getElementById('st-'+k.nomor); if(el) el.textContent=s.val()?"Online ●":"Offline";
+   if(kontakAktif==k.nomor) document.getElementById('chatStatus').textContent=s.val()?"Online":"Offline";
   });
+ });
 }
-function hapusKontak(i){
-  let k=getKontak();
-  if(!confirm("Hapus kontak "+k[i].nama+"?"))return;
-  k.splice(i,1);
-  localStorage.setItem('kyro_kontak',JSON.stringify(k));
-  tampilKontak();
-}
-function bukaPopup(){document.getElementById('popup').style.display='flex';}
-function tutupPopup(){document.getElementById('popup').style.display='none';}
-function simpanKontak(){
-  let n=document.getElementById('kontakNama').value.trim();
-  let no=document.getElementById('kontakNomor').value.trim().replace(/[^0-9]/g,'');
-  if(!n||!no){alert("Isi nama + nomor teman");return;}
-  let k=getKontak();k.push({nama:n,nomor:no});
-  localStorage.setItem('kyro_kontak',JSON.stringify(k));
-  document.getElementById('kontakNama').value="";document.getElementById('kontakNomor').value="";
-  tutupPopup();tampilKontak();
-}
-function bukaChat(i){
-  kontakAktif=getKontak()[i];
-  let a=[nomorKu,kontakAktif.nomor].sort();
-  room=a[0]+"_"+a[1];
-  document.getElementById('kontakList').style.display='none';
-  document.getElementById('fab').style.display='none';
-  document.getElementById('chatPage').style.display='block';
-  document.getElementById('chatNama').innerText="Chat sama "+kontakAktif.nama;
-  cekOnline();
-  db.ref('chats/'+room+'/messages').off();
-  db.ref('chats/'+room+'/messages').on('value',snap=>{
-    let box=document.getElementById('chatBox');box.innerHTML="";
-    snap.forEach(c=>{
-      let d=c.val();
-      let el=document.createElement('div');
-      el.className='bubble'+(d.nomor!==nomorKu?' other':'');
-      if(d.file){
-        if(d.tipe.startsWith('video')){el.innerHTML='<video controls src="'+d.file+'"></video>';}
-        {el.innerHTML='<img src="'+d.file+'" onclick="bukaFoto(this.src)">';}
-            } else {
-        el.innerText=(d.nomor!==nomorKu?kontakAktif.nama+": ":"")+d.pesan;
-        if(d.nomor===nomorKu){
-          let t=document.createElement('span');
-          t.className='ticks'+(d.status==='read'?' blue':'');
-          t.innerText=d.status==='sent'?' ✓':d.status==='read'?' ✓✓':' ✓✓';
-          el.appendChild(t);
-        }
-      }
-      // Kalo pesan dari temen, tandain udah dibaca
-      if(d.nomor!==nomorKu){
-        db.ref('chats/'+room+'/messages/'+c.key).update({status:'read'});
-      }
-      box.appendChild(el);
-    });
-    box.scrollTop=99999;
+function bukaChat(no,nm){
+ kontakAktif=no; kontakAktifNama=nm;
+ document.getElementById('main').style.display='none';
+ document.getElementById('chatPage').style.display='flex';
+ document.getElementById('chatNama').textContent=nm;
+ var room=nomorKu<no?nomorKu+"_"+no:no+"_"+nomorKu;
+ db.ref('chat/'+room).on('value',snap=>{
+  var box=document.getElementById('pesan'); box.innerHTML="";
+  snap.forEach(c=>{
+   var m=c.val();
+   if(m.pengirim!==nomorKu && !m.dibaca) db.ref('chat/'+room+'/'+c.key+'/dibaca').set(true);
+   var div=document.createElement('div'); div.className='bubble'+(m.pengirim==nomorKu?'':' kiri');
+   if(m.type=='image') div.innerHTML="<img src='"+m.isi+"' onclick=\"bukaMedia('"+m.isi+"','img')\">";
+   else if(m.type=='video') div.innerHTML="<video src='"+m.isi+"' onclick=\"bukaMedia('"+m.isi+"','video')\" controls></video>";
+   else div.textContent=m.isi;
+   if(m.pengirim==nomorKu){
+    var tick=m.dibaca?"✓✓":(m.onlineSaatKirim?"✓✓":"✓");
+    var cls=m.dibaca?"tick blue":"tick";
+    div.innerHTML+="<span class='"+cls+"'>"+tick+"</span>";
+   }
+   box.appendChild(div);
   });
-}function cekOnline(){
-  db.ref('online/'+kontakAktif.nomor).on('value',snap=>{
-    if(snap.exists()){
-      db.ref('chats/'+room+'/messages').once('value',s=>{
-        s.forEach(c=>{
-          let d=c.val();
-          if(d.nomor===nomorKu && d.status==='sent'){
-            db.ref('chats/'+room+'/messages/'+c.key).update({status:'delivered'});
-          }
-        });
-      });
-    }
-  });
-    }
-function kembali(){db.ref('chats/'+room+'/messages').off();tampilKontak();}
-function kirim(){
-  if(!kontakAktif){alert("Pencet tombol Chat dulu");return;}
-  let p=document.getElementById('pesan').value.trim();if(!p)return;
-  document.getElementById('pesan').value="";
-db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,pesan:p,waktu:Date.now(),status:'sent'});
+  box.scrollTop=box.scrollHeight;
+ });
 }
-  
-document.getElementById('fileInput').addEventListener('change',function(){
+function tutupChat(){kontakAktif="";document.getElementById('chatPage').style.display='none';document.getElementById('main').style.display='flex';}
+function kirimPesan(){
+ var t=document.getElementById('teks').value.trim(); if(!t||!kontakAktif) return;
+ var room=nomorKu<kontakAktif?nomorKu+"_"+kontakAktif:kontakAktif+"_"+nomorKu;
+ db.ref('users/'+kontakAktif+'/online').once('value',s=>{
+  db.ref('chat/'+room).push({pengirim:nomorKu,isi:t,type:'text',dibaca:false,onlineSaatKirim:!!s.val(),waktu:Date.now()});
+ });
+ document.getElementById('teks').value="";
 }
-  if(!kontakAktif){alert("Pencet tombol Chat dulu");return;}
-  let f=this.files[0];if(!f)return;
-  if(f.size>800000){alert("Foto/video kegedean, pilih yang kecil aja (di bawah 800KB)");return;}
-  let r=new FileReader();
-  r.onload=function(){
-    db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,file:r.result,tipe:f.type,waktu:Date.now()});
-  };
-  r.readAsDataURL(f);
-});
+function kirimFile(el){
+ var f=el.files[0]; if(!f) return;
+ var r=new FileReader();
+ r.onload=function(e){
+  var room=nomorKu<kontakAktif?nomorKu+"_"+kontakAktif:kontakAktif+"_"+nomorKu;
+  var type=f.type.startsWith('video')?'video':'image';
+  db.ref('chat/'+room).push({pengirim:nomorKu,isi:e.target.result,type:type,dibaca:false,onlineSaatKirim:true,waktu:Date.now()});
+ };
+ r.readAsDataURL(f); el.value="";
+}
+function bukaMedia(src,type){
+ var v=document.getElementById('viewer'); v.style.display='flex';
+ document.getElementById('viewerBox').innerHTML=type=='img'?"<img src='"+src+"'>":"<video src='"+src+"' controls autoplay></video>";
+}
 </script></body></html>
