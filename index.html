@@ -90,6 +90,7 @@ function tandaiDibaca(){ if(!ref) return; ref.once('value',snap=>{snap.forEach(c
 function kirim(){ if(!room) return; let p=document.getElementById('pesan').value.trim(); if(!p) return; let jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'}); db.ref("inbox/"+kontakAktif.nomor+"/"+nomorKu).set({nama:nama,nomor:nomorKu,last:p,jam:jam}); document.getElementById('pesan').value=""; }
 document.getElementById('pesan').addEventListener('keydown',e=>{if(e.key==='Enter')kirim()});
 let saved=JSON.parse(localStorage.getItem('ryux_user')||'null'); if(saved){ nama=saved.nama; nomorKu=saved.nomor; mulai(); }
+  let cb=document.getElementById('chatBox');new MutationObserver(()=>{cb.scrollTop=cb.scrollHeight;}).observe(cb,{childList:true});
 </script>
 </body>
 </html>
