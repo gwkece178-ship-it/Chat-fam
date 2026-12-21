@@ -12,9 +12,11 @@ input{width:85%}
 button{background:#25d366;font-weight:bold;padding:11px 16px}
 #login{padding:20px;text-align:center}
 #main{display:none}
-#topbar{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#202c33}
-#kontakList{padding:10px}
-.kontak{background:#202c33;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between}
+#topbar{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#202c33}
+#kontakList{padding:10px;padding-bottom:90px}
+.kontak{background:#202c33;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.kontakBtns{display:flex;gap:5px}
+.btnHapus{background:#ff3b30 !important;color:#fff;padding:11px 12px !important}
 #chatPage{display:none}
 #chatBox{height:62vh;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
 .bubble{background:#005c4b;padding:8px 11px;border-radius:12px;max-width:70%;align-self:flex-end;font-size:14px}
@@ -33,6 +35,7 @@ button{background:#25d366;font-weight:bold;padding:11px 16px}
 #loadfill{height:100%;width:0%;background:#25d366}
 #imgModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:10000;align-items:center;justify-content:center}
 #imgModal img{max-width:95%;max-height:90%;border-radius:10px}
+#fab{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#25d366;font-size:32px;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.5);padding:0}
 </style></head><body>
 <div id="splash"><div class="biglogo">💬</div><h1>KyroChat</h1><p>by Kyro</p><div id="loadbar"><div id="loadfill"></div></div></div>
 <header><div class="logo">💬</div><b>KyroChat</b></header>
@@ -41,8 +44,9 @@ button{background:#25d366;font-weight:bold;padding:11px 16px}
 <input id="nomor" placeholder="Nomor"><br>
 <button onclick="masuk()">Masuk</button></div>
 <div id="main">
-<div id="topbar"><b id="akun"></b><button onclick="bukaPopup()">+ Tambah Kontak</button></div>
+<div id="topbar"><b id="akun"></b><span style="color:#aaa;font-size:12px">KyroChat</span></div>
 <div id="kontakList"></div>
+<button id="fab" onclick="bukaPopup()">+</button>
 <div id="chatPage">
 <button onclick="kembali()">← Kembali</button>
 <b id="chatNama" style="padding:10px;display:block"></b>
@@ -99,13 +103,21 @@ function tampilKontak(){
   let k=getKontak();let list=document.getElementById('kontakList');
   document.getElementById('chatPage').style.display='none';
   document.getElementById('kontakList').style.display='block';
-  if(k.length==0){list.innerHTML='<p style="text-align:center;color:#aaa">Belum ada kontak.<br>Pencet + Tambah Kontak di atas.</p>';return;}
+  document.getElementById('fab').style.display='flex';
+  if(k.length==0){list.innerHTML='<p style="text-align:center;color:#aaa">Belum ada kontak.<br>Pencet tombol + di pojok kanan bawah.</p>';return;}
   list.innerHTML="";
   k.forEach((c,i)=>{
     let d=document.createElement('div');d.className='kontak';
-    d.innerHTML='<b>'+c.nama+'<br><small>'+c.nomor+'</small></b><button onclick="bukaChat('+i+')">Chat</button>';
+    d.innerHTML='<b>'+c.nama+'<br><small>'+c.nomor+'</small></b><div class="kontakBtns"><button onclick="bukaChat('+i+')">Chat</button><button class="btnHapus" onclick="hapusKontak('+i+')">🗑️</button></div>';
     list.appendChild(d);
   });
+}
+function hapusKontak(i){
+  let k=getKontak();
+  if(!confirm("Hapus kontak "+k[i].nama+"?"))return;
+  k.splice(i,1);
+  localStorage.setItem('kyro_kontak',JSON.stringify(k));
+  tampilKontak();
 }
 function bukaPopup(){document.getElementById('popup').style.display='flex';}
 function tutupPopup(){document.getElementById('popup').style.display='none';}
@@ -123,6 +135,7 @@ function bukaChat(i){
   let a=[nomorKu,kontakAktif.nomor].sort();
   room=a[0]+"_"+a[1];
   document.getElementById('kontakList').style.display='none';
+  document.getElementById('fab').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('chatNama').innerText="Chat sama "+kontakAktif.nama;
   db.ref('chats/'+room+'/messages').off();
