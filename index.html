@@ -27,17 +27,18 @@ button{background:#25d366;font-weight:bold;padding:11px 16px}
 #bar input{flex:1;margin:0 4px}
 #popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center}
 #popupBox{background:#202c33;padding:20px;border-radius:15px;width:85%;text-align:center}
-#splash{position:fixed;inset:0;background:url('KyroChat.png') center/cover no-repeat;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:60px}
-#splash .biglogo{width:90px;height:90px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:45px}
-#splash h1{margin:15px 0 5px}
-#splash p{color:#aaa;margin:0}
-#loadbar{width:150px;height:6px;background:#333;border-radius:10px;margin-top:20px;overflow:hidden}
-#loadfill{height:100%;width:0%;background:#25d366}
+
+#splash{position:fixed;inset:0;background:url('KyroChat.png') center/cover no-repeat;z-index:9999;display:block}
+#loadbar{position:absolute;top:73%;left:50%;transform:translateX(-50%);width:58%;height:18px;background:transparent;border-radius:20px;overflow:hidden}
+#loadfill{height:100%;width:0%;background:#00ff66;border-radius:20px;box-shadow:0 0 20px #00ff66}
+
 #imgModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:10000;align-items:center;justify-content:center}
 #imgModal img{max-width:95%;max-height:90%;border-radius:10px}
+.ticks{font-size:11px;margin-left:5px;color:#aaa}
+.ticks.blue{color:#53bdeb}
 #fab{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#25d366;font-size:32px;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.5);padding:0}
 </style></head><body>
-<div id="splash"><div id="loadbar"><div id="loadfill"></div></div><p style="color:#fff;margin-top:10px">Loading... ●●●</p></div>
+<div id="splash"><div id="loadbar"><div id="loadfill"></div></div></div>
 <header><div class="logo">💬</div><b>KyroChat</b></header>
 <div id="login"><h2>Masuk dulu</h2>
 <input id="nama" placeholder="Nama"><br>
@@ -89,7 +90,10 @@ function masukLangsung(){
   document.getElementById('login').style.display='none';
   document.getElementById('main').style.display='block';
   document.getElementById('akun').innerText=nama;
-  tampilKontak();
+  tampilKontak();  // Online status
+  let onlineRef = db.ref('online/'+nomorKu);
+  onlineRef.set(true);
+  onlineRef.onDisconnect().remove();
 }
 function masuk(){
   nama=document.getElementById('nama').value.trim();
@@ -138,6 +142,7 @@ function bukaChat(i){
   document.getElementById('fab').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('chatNama').innerText="Chat sama "+kontakAktif.nama;
+  cekOnline();
   db.ref('chats/'+room+'/messages').off();
   db.ref('chats/'+room+'/messages').on('value',snap=>{
     let box=document.getElementById('chatBox');box.innerHTML="";
@@ -147,18 +152,43 @@ function bukaChat(i){
       el.className='bubble'+(d.nomor!==nomorKu?' other':'');
       if(d.file){
         if(d.tipe.startsWith('video')){el.innerHTML='<video controls src="'+d.file+'"></video>';}
-        else{el.innerHTML='<img src="'+d.file+'" onclick="bukaFoto(this.src)">';}
-      } else {el.innerText=(d.nomor!==nomorKu?kontakAktif.nama+": ":"")+d.pesan;}
+        {el.innerHTML='<img src="'+d.file+'" onclick="bukaFoto(this.src)">';}
+            } else {
+        el.innerText=(d.nomor!==nomorKu?kontakAktif.nama+": ":"")+d.pesan;
+        if(d.nomor===nomorKu){
+          let t=document.createElement('span');
+          t.className='ticks'+(d.status==='read'?' blue':'');
+          t.innerText=d.status==='sent'?' ✓':d.status==='read'?' ✓✓':' ✓✓';
+          el.appendChild(t);
+        }
+      }
+      // Kalo pesan dari temen, tandain udah dibaca
+      if(d.nomor!==nomorKu){
+        db.ref('chats/'+room+'/messages/'+c.key).update({status:'read'});
+      }
       box.appendChild(el);
     });
     box.scrollTop=99999;
   });
-}
+}function cekOnline(){
+  db.ref('online/'+kontakAktif.nomor).on('value',snap=>{
+    if(snap.exists()){
+      db.ref('chats/'+room+'/messages').once('value',s=>{
+        s.forEach(c=>{
+          let d=c.val();
+          if(d.nomor===nomorKu && d.status==='sent'){
+            db.ref('chats/'+room+'/messages/'+c.key).update({status:'delivered'});
+          }
+        });
+      });
+    }
+  });
+    }
 function kembali(){db.ref('chats/'+room+'/messages').off();tampilKontak();}
 function kirim(){
   if(!kontakAktif){alert("Pencet tombol Chat dulu");return;}
   let p=document.getElementById('pesan').value.trim();if(!p)return;
-  db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,pesan:p,waktu:Date.now()});
+db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,pesan:p,waktu:Date.now(),status:'sent'});
   document.getElementById('pesan').value="";
 }
 document.getElementById('fileInput').addEventListener('change',function(){
