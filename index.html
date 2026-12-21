@@ -5,8 +5,7 @@
 <title>Ryux Chat</title>
 <style>
 *{box-sizing:border-box} body{font-family:sans-serif;margin:0;background:#111b21;color:#fff;height:100vh;display:flex;flex-direction:column}
-header{background:#202c33;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-input{outline:none}
+header{background:#202c33;padding:14px 16px} input{outline:none}
 #login{padding:30px 20px} #login p{color:#8696a0;font-size:13px}
 #login input{width:100%;padding:13px;margin:8px 0;background:#2a3942;border:none;border-radius:8px;color:#fff}
 #login button{width:100%;padding:13px;background:#00a884;border:none;color:#fff;font-weight:700;border-radius:8px;margin-top:10px}
@@ -14,32 +13,23 @@ input{outline:none}
 .search{margin:10px;background:#2a3942;border-radius:20px;padding:10px 14px;color:#8696a0;font-size:14px}
 .kontak{padding:14px 16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #222}
 .ava{width:46px;height:46px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;position:relative}
-.dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:#888;border:2px solid #111b21}
-.dot.on{background:#00e676} .kontak small{color:#8696a0} .kontak small.on{color:#00e676}
-.empty{padding:30px;text-align:center;color:#8696a0}
+.dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:#888;border:2px solid #111b21} .dot.on{background:#00e676}
+.kontak small{color:#8696a0} .kontak small.on{color:#00e676} .empty{padding:30px;text-align:center;color:#8696a0}
 .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#00a884;border:none;color:#fff;font-size:28px;z-index:10}
-.topbar{background:#202c33;padding:10px;display:flex;align-items:center;gap:12px}
-.topbar button{background:none;border:none;color:#fff;font-size:22px} .topbar small{color:#8696a0;font-size:12px} .topbar small.on{color:#00e676}
+.topbar{background:#202c33;padding:10px;display:flex;align-items:center;gap:12px} .topbar button{background:none;border:none;color:#fff;font-size:22px} .topbar small{color:#8696a0;font-size:12px} .topbar small.on{color:#00e676}
 .form{padding:20px} .form input{width:100%;padding:13px;margin:8px 0;background:#2a3942;border:none;border-radius:8px;color:#fff}
 .form button{width:100%;padding:13px;background:#00a884;border:none;color:#fff;font-weight:700;border-radius:25px;margin-top:15px}
-#chatBox{flex:1;overflow:auto;padding:12px;background:#0b141a}
-.msg{background:#202c33;padding:8px 10px 5px;border-radius:10px;margin:6px 0;max-width:80%;width:fit-content}
-.me{background:#005c4b;margin-left:auto}
-.meta{display:flex;justify-content:flex-end;gap:5px;font-size:11px;color:#8696a0;margin-top:3px}
-.check{font-size:13px} .check.biru{color:#53bdeb}
-.bar{display:flex;background:#202c33;padding:8px;gap:6px} .bar input{flex:1;padding:12px;border:none;background:#2a3942;border-radius:20px;color:#fff}
-.bar button{width:46px;height:46px;border-radius:50%;background:#00a884;border:none;color:#fff;font-size:18px}
+#chatBox{flex:1;overflow:auto;padding:12px;background:#0b141a} .msg{background:#202c33;padding:8px 10px 5px;border-radius:10px;margin:6px 0;max-width:80%;width:fit-content} .me{background:#005c4b;margin-left:auto}
+.meta{display:flex;justify-content:flex-end;gap:5px;font-size:11px;color:#8696a0;margin-top:3px} .check{font-size:13px} .check.biru{color:#53bdeb}
+.bar{display:flex;background:#202c33;padding:8px;gap:6px} .bar input{flex:1;padding:12px;border:none;background:#2a3942;border-radius:20px;color:#fff} .bar button{width:46px;height:46px;border-radius:50%;background:#00a884;border:none;color:#fff;font-size:18px}
 </style>
 </head>
 <body>
-<header><div><b style="font-size:20px">Ryux Chat</b><br><span id="akun" style="font-size:12px;color:#8696a0"></span></div><div>⋮</div></header>
+<header><div><b style="font-size:20px">Ryux Chat</b><br><span id="akun" style="font-size:12px;color:#8696a0"></span></div></header>
 
 <div id="login"><h2>Masuk dulu</h2><p>Kayak daftar WA pertama kali</p><input id="nama" placeholder="Nama lu, contoh: Fahri"><input id="nomor" placeholder="Nomor lu"><button onclick="masuk()">Masuk</button></div>
-
 <div id="pList" class="page"><div class="search">🔍 Cari atau mulai chat baru</div><div id="listKontak" style="flex:1;overflow:auto"></div><button class="fab" onclick="show('pAdd')">+</button></div>
-
-<div id="pAdd" class="page"><div class="topbar"><button onclick="show('pList')">←</button><b>Kontak baru</b></div><div class="form"><input id="namaBaru" placeholder="Nama depan, contoh: Gilang"><input id="nomorBaru" placeholder="Nomor telepon"><button onclick="simpanKontak()">Simpan</button><p style="color:#8696a0;font-size:12px;text-align:center">Isi nama + nomor temen lu, terus Simpan.</p></div></div>
-
+<div id="pAdd" class="page"><div class="topbar"><button onclick="show('pList')">←</button><b>Kontak baru</b></div><div class="form"><input id="namaBaru" placeholder="Nama depan, contoh: Gilang"><input id="nomorBaru" placeholder="Nomor telepon"><button onclick="simpanKontak()">Simpan</button></div></div>
 <div id="pChat" class="page"><div class="topbar"><button onclick="show('pList')">←</button><div><b id="judulChat">Chat</b><br><small id="statusChat">Offline</small></div></div><div id="chatBox"></div><div class="bar"><input id="pesan" placeholder="Ketik pesan..."><button onclick="kirim()">➤</button></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -47,38 +37,37 @@ input{outline:none}
 <script>
 const firebaseConfig={apiKey:"AIzaSyApdyxnn2cnaEaHCxRPkw337kLqwm3tho0",authDomain:"ryuxwhatsapplitenomorhtml.firebaseapp.com",databaseURL:"https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ryuxwhatsapplitenomorhtml",storageBucket:"ryuxwhatsapplitenomorhtml.firebasestorage.app",messagingSenderId:"443056026105",appId:"1:443056026105:web:70a591ded6ac1d6fcacd28",measurementId:"G-JH7NMVBDCW"};
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
-let nama="",nomorKu="",ref=null,room="",kontakAktif=null,kontaks=JSON.parse(localStorage.getItem('ryux_kontak')||'[]'),presenceRefs=[];
+let nama="",nomorKu="",ref=null,room="",kontakAktif=null,kontaks=JSON.parse(localStorage.getItem('ryux_kontak')||'[]');
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function saveKontak(){localStorage.setItem('ryux_kontak',JSON.stringify(kontaks));}
 function masuk(){
  nama=document.getElementById('nama').value.trim(); nomorKu=document.getElementById('nomor').value.trim().replace(/[^0-9]/g,'');
  if(!nama||!nomorKu) return alert("Isi nama + nomor lu dulu");
  document.getElementById('login').style.display='none'; document.getElementById('akun').innerText=nama+" • "+nomorKu;
  let pres=db.ref("presence/"+nomorKu); pres.set({nama:nama,online:true,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
  pres.onDisconnect().set({nama:nama,online:false,last:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+ // INI KUNCINYA: kalo ada yg chat lu duluan, otomatis masuk list
+ db.ref("inbox/"+nomorKu).on('child_added',snap=>{let d=snap.val(); if(!kontaks.find(k=>k.nomor===d.nomor)){kontaks.unshift({nama:d.nama,nomor:d.nomor}); saveKontak(); render();}});
  render(); show('pList');
 }
 function simpanKontak(){
  let n=document.getElementById('namaBaru').value.trim(); let no=document.getElementById('nomorBaru').value.trim().replace(/[^0-9]/g,'');
  if(!n||!no) return alert("Isi nama + nomor temen dulu");
- kontaks.push({nama:n,nomor:no}); localStorage.setItem('ryux_kontak',JSON.stringify(kontaks));
- document.getElementById('namaBaru').value=""; document.getElementById('nomorBaru').value=""; render(); show('pList');
+ if(kontaks.find(k=>k.nomor===no)) return alert("Udah ada di list");
+ kontaks.push({nama:n,nomor:no}); saveKontak(); document.getElementById('namaBaru').value=""; document.getElementById('nomorBaru').value=""; render(); show('pList');
 }
 function render(){
  let el=document.getElementById('listKontak');
- if(!kontaks.length){el.innerHTML='<div class="empty">Belum ada kontak<br>Pencet tombol + hijau<br>terus Kontak baru</div>';return;}
+ if(!kontaks.length){el.innerHTML='<div class="empty">Belum ada chat<br>Pencet + buat chat baru<br>Atau tunggu temen chat lu, otomatis muncul</div>';return;}
  el.innerHTML=kontaks.map((k,i)=>`<div class="kontak" onclick="bukaChat(${i})"><div class="ava">${k.nama[0].toUpperCase()}<span class="dot" id="dot-${k.nomor}"></span></div><div style="flex:1"><b>${k.nama}</b><br><small id="stat-${k.nomor}">Offline</small></div></div>`).join('');
- kontaks.forEach(k=>{
-  db.ref("presence/"+k.nomor).on('value',s=>{let d=s.val();let dot=document.getElementById('dot-'+k.nomor);let st=document.getElementById('stat-'+k.nomor);if(!d||!dot)return;dot.className='dot'+(d.online?' on':'');if(st){st.innerText=d.online?'Online':'Terakhir dilihat '+d.last;st.className=d.online?'on':'';}
-   if(kontakAktif&&kontakAktif.nomor===k.nomor){let sc=document.getElementById('statusChat');sc.innerText=d.online?'Online':'Terakhir dilihat '+d.last;sc.className=d.online?'on':'';}
-  });
- });
+ kontaks.forEach(k=>{ db.ref("presence/"+k.nomor).on('value',s=>{let d=s.val();let dot=document.getElementById('dot-'+k.nomor);let st=document.getElementById('stat-'+k.nomor);if(!d||!dot)return;dot.className='dot'+(d.online?' on':'');if(st){st.innerText=d.online?'Online':'Terakhir dilihat '+d.last;st.className=d.online?'on':'';} if(kontakAktif&&kontakAktif.nomor===k.nomor){let sc=document.getElementById('statusChat');sc.innerText=d.online?'Online':'Terakhir dilihat '+d.last;sc.className=d.online?'on':'';}}); });
 }
 function bukaChat(i){
  let k=kontaks[i]; kontakAktif=k; document.getElementById('judulChat').innerText=k.nama;
  if(ref) ref.off(); document.getElementById('chatBox').innerHTML="";
  room=[nomorKu,k.nomor].sort().join("_"); ref=db.ref("private/"+room);
  ref.on('child_added',snap=>{tampilPesan(snap.key,snap.val()); tandaiDibaca();});
- ref.on('child_changed',snap=>{let el=document.getElementById('msg-'+snap.key); if(el){let d=snap.val(); let c=el.querySelector('.check'); if(c){c.innerText=d.status==='read'?'✓✓':'✓✓'; c.className='check'+(d.status==='read'?' biru':'');}}});
+ ref.on('child_changed',snap=>{let el=document.getElementById('msg-'+snap.key); if(el){let d=snap.val(); let c=el.querySelector('.check'); if(c){c.innerText='✓✓'; c.className='check'+(d.status==='read'?' biru':'');}}});
  show('pChat');
 }
 function tampilPesan(key,d){
@@ -91,7 +80,10 @@ function tandaiDibaca(){ if(!ref) return; ref.once('value',snap=>{snap.forEach(c
 function kirim(){
  if(!room) return; let p=document.getElementById('pesan').value.trim(); if(!p) return;
  let jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
- ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'}); document.getElementById('pesan').value="";
+ ref.push({nama:nama,nomor:nomorKu,pesan:p,jam:jam,status:'sent'});
+ // Kirim "undangan" ke HP Gilang biar nama lu otomatis muncul di list dia
+ db.ref("inbox/"+kontakAktif.nomor+"/"+nomorKu).set({nama:nama,nomor:nomorKu,last:p,jam:jam});
+ document.getElementById('pesan').value="";
 }
 document.getElementById('pesan').addEventListener('keydown',e=>{if(e.key==='Enter')kirim()});
 </script>
