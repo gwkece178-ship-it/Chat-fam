@@ -16,7 +16,8 @@ input{background:#2a3942;color:#fff;outline:none}button{background:#25d366;color
 #list{flex:1;overflow:auto}
 .kontak{width:100%;background:#111b21;text-align:left;padding:14px 0 14px 16px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center}
 .kontak b{font-size:18px}.kontak small{color:#8696a0}
-.del{background:#ff3b30;padding:10px 14px;width:auto;font-size:13px;flex-shrink:0;margin:0;border-radius:10px 0 0 10px}
+/* HAPUS MENTOK KANAN - TANPA JARAK SAMA SEKALI */
+.del{background:#ff3b30;padding:12px 14px;width:auto;font-size:13px;flex-shrink:0;margin:0;border-radius:0}
 #fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#25d366;font-size:28px;z-index:100}
 #pilihPage,#baruPage{display:none;height:100dvh;flex-direction:column;background:#0b141a}
 .topbar{background:#202c33;padding:14px;display:flex;gap:12px;align-items:center}
@@ -28,16 +29,17 @@ input{background:#2a3942;color:#fff;outline:none}button{background:#25d366;color
 #simpanBtn:disabled{background:#333;color:#888}
 #chatPage{display:none;height:100dvh;flex-direction:column;background:#0b141a}
 #chatHead{background:#202c33;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-shrink:0}
-#pesan{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;align-items:flex-end}
-.bubble{max-width:85%;padding:8px 10px;border-radius:10px;background:#005c4b;align-self:flex-end;word-break:break-word;margin-left:auto}
-.bubble.kiri{background:#202c33;align-self:flex-start;margin-left:0;margin-right:auto}
+/* CHAT MENTOK KANAN - PADDING KANAN 0 */
+#pesan{flex:1;overflow:auto;padding:10px 0 10px 12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;align-items:flex-end}
+.bubble{max-width:85%;padding:8px 10px;background:#005c4b;align-self:flex-end;word-break:break-word;margin-left:auto;margin-right:0;border-radius:10px 0 0 10px}
+.bubble.kiri{background:#202c33;align-self:flex-start;margin-left:0;margin-right:auto;border-radius:0 10px 10px 10px}
 .bubble img,.bubble video{max-width:100%;border-radius:8px}
 .tick{font-size:11px;float:right;margin-left:6px}.tick.blue{color:#53bdeb}
 #inputBar{display:flex;gap:8px;padding:10px;background:#202c33;flex-shrink:0}
 #inputBar input{flex:1}#inputBar button{width:60px}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:9999}
 #viewer img,#viewer video{max-width:95%;max-height:90%}
-.rowKontak{display:flex;align-items:center;padding-right:0}
+.rowKontak{display:flex;align-items:center;padding-right:0;margin:0}
 </style></head>
 <body>
 <div id="loading"><h1>Kyro <span>Chat</span></h1><p>Loading...</p></div>
@@ -64,7 +66,6 @@ input{background:#2a3942;color:#fff;outline:none}button{background:#25d366;color
 var firebaseConfig={apiKey:"AIzaSyApdyxnn2cnaEaHCxRPkw337klqwm3tho0",authDomain:"ryuxwhatsapplitenomorhtml.firebaseapp.com",databaseURL:"https://ryuxwhatsapplitenomorhtml-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ryuxwhatsapplitenomorhtml",storageBucket:"ryuxwhatsapplitenomorhtml.firebasestorage.app",messagingSenderId:"443056026105",appId:"1:443056026105:web:70a591ded6ac1d6fcacd28"};
 firebase.initializeApp(firebaseConfig); var db=firebase.database();
 var nama="",nomorKu="",kontakAktif="";
-// PAKSA BENERIN NAMA YG TYPO FSHRI JADI FAHRI
 var savedUser=JSON.parse(localStorage.getItem('kyro_user')||'null');
 if(savedUser && (savedUser.nama=='Fshri' || savedUser.nama!='Fahri')){localStorage.setItem('kyro_user',JSON.stringify({nama:"Fahri",nomor:"085766874829"}));}
 var kontakList=JSON.parse(localStorage.getItem('kyro_kontak')||'[]');
