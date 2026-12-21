@@ -188,10 +188,12 @@ function kembali(){db.ref('chats/'+room+'/messages').off();tampilKontak();}
 function kirim(){
   if(!kontakAktif){alert("Pencet tombol Chat dulu");return;}
   let p=document.getElementById('pesan').value.trim();if(!p)return;
-db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,pesan:p,waktu:Date.now(),status:'sent'});
   document.getElementById('pesan').value="";
+db.ref('chats/'+room+'/messages').push({nama:nama,nomor:nomorKu,pesan:p,waktu:Date.now(),status:'sent'});
 }
+  
 document.getElementById('fileInput').addEventListener('change',function(){
+}
   if(!kontakAktif){alert("Pencet tombol Chat dulu");return;}
   let f=this.files[0];if(!f)return;
   if(f.size>800000){alert("Foto/video kegedean, pilih yang kecil aja (di bawah 800KB)");return;}
