@@ -33,8 +33,33 @@ header{background:#202c33;padding:14px 16px;display:flex;justify-content:space-b
 </style>
 </head>
 <body>
-<div id="splash"><img src="logochat.png"><b>Ryux Chat</b><small>by Fahri</small><div class="loader"><div></div></div></div>
-<header><div><b style="font-size:20px">Ryux Chat</b><br><span id="akun" style="font-size:12px;color:#8696a0"></span></div><button class="keluar" onclick="keluar()" id="btnKeluar" style="display:none">Keluar</button></header>
+  <!-- LOADING KYROCHAT -->
+<div id="loading" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;color:#fff;font-family:sans-serif">
+  <div style="font-size:42px;font-weight:900;letter-spacing:2px">Kyro<span style="color:#00a884">Chat</span></div>
+  <div style="color:#aaa;margin-top:6px;font-size:14px">by Kyro</div>
+  <div style="width:180px;height:5px;background:#222;border-radius:10px;margin-top:25px;overflow:hidden">
+    <div id="bar" style="height:100%;width:0%;background:#00a884;transition:width 0.2s"></div>
+  </div>
+  <div id="loadText" style="margin-top:12px;color:#888;font-size:12px">Memuat KyroChat...</div>
+</div>
+
+<script>
+let p = 0;
+let bar = document.getElementById('bar');
+let txt = document.getElementById('loadText');
+let load = setInterval(() => {
+  p += Math.floor(Math.random()*8) + 3;
+  if(p >= 100){ p = 100; clearInterval(load);
+    setTimeout(() => {
+      document.getElementById('loading').style.display = 'none';
+    }, 400);
+  }
+  bar.style.width = p + '%';
+  txt.innerText = 'Memuat KyroChat... ' + p + '%';
+}, 250); // <- ini yang bikin agak lama, sekitar 3 detikan
+</script>
+
+<header><div><b style="font-size:20px">Kyro Chat</b><br><span id="akun" style="font-size:12px;color:#8696a0"></span></div><button class="keluar" onclick="keluar()" id="btnKeluar" style="display:none">Keluar</button></header>
 <div id="login"><h2>Masuk dulu</h2><p>Cuma sekali doang, abis itu otomatis masuk terus</p><input id="nama" placeholder="Nama lu, contoh: Fahri"><input id="nomor" placeholder="Nomor lu"><button onclick="masuk()">Masuk</button></div>
 <div id="pList" class="page"><div class="search">🔍 Cari atau mulai chat baru</div><div id="listKontak" style="flex:1;overflow:auto"></div><button class="fab" onclick="show('pAdd')">+</button></div>
 <div id="pAdd" class="page"><div class="topbar"><button onclick="show('pList')">←</button><b>Kontak baru</b></div><div class="form"><input id="namaBaru" placeholder="Nama depan, contoh: Gilang"><input id="nomorBaru" placeholder="Nomor telepon"><button onclick="simpanKontak()">Simpan</button></div></div>
